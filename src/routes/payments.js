@@ -22,7 +22,7 @@ function summarizePayment(payment) {
   };
 }
 
-export function createPayment(req, res) {
+export async function createPayment(req, res) {
   const payload = req.body ?? {};
   validatePaymentPayload(payload);
 
@@ -59,10 +59,14 @@ export function createPayment(req, res) {
     note: payload.note
   });
 
-  const fraud = evaluateFraud({
+
+  // Enhanced: Await async fraud check (Gemini LLM)
+  const fraud = await evaluateFraud({
     sourceAccountId: payload.sourceAccountId,
     destinationAccountId: payload.destinationAccountId,
-    amountCents: payload.amountCents
+    amountCents: payload.amountCents,
+    currency: payload.currency,
+    note: payload.note
   });
 
   let status = "posted";
