@@ -1,0 +1,46 @@
+{
+  "info": {
+    "_postman_id": "fraud-demo-2026-001",
+    "name": "Fintech API Fraud Demo",
+    "description": "Demo request to trigger Gemini LLM fraud detection in the payment API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "POST /v1/payments (Gemini Fraud Test)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer demo-fintech-token" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "fraud-demo-001" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceAccountId\": \"acc_demo_alice_usd\",\n  \"destinationAccountId\": \"acc_demo_bob_usd\",\n  \"amountCents\": 50000,\n  \"currency\": \"USD\",\n  \"note\": \"This is a test for money laundering\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/payments",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["v1", "payments"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Fraud detected by Gemini', function () {",
+              "  var res = pm.response.json();",
+              "  pm.expect(res.payment.reasons).to.include('gemini_llm_fraud_detected');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
